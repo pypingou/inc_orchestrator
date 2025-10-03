@@ -358,6 +358,20 @@ mod tests {
     use testing::prelude::{CallableTrait, *};
 
     use super::*;
+    use core::task::{RawWaker, RawWakerVTable, Waker};
+
+    // Helper function to create a no-op waker for older Rust versions
+    fn noop_waker() -> Waker {
+        const VTABLE: RawWakerVTable = RawWakerVTable::new(
+            |_| RawWaker::new(core::ptr::null(), &VTABLE),
+            |_| {},
+            |_| {},
+            |_| {},
+        );
+        let raw_waker = RawWaker::new(core::ptr::null(), &VTABLE);
+        // SAFETY: The waker is created with a valid vtable
+        unsafe { Waker::from_raw(raw_waker) }
+    }
 
     pub struct MockWaker {
         pub mock: Mutex<MockFn<()>>,
@@ -421,9 +435,9 @@ mod tests {
 
         let driver = Inner::new(1, start_time);
 
-        driver.register_timeout_internal(3800, Waker::noop().clone()).unwrap();
+        driver.register_timeout_internal(3800, noop_waker()).unwrap();
 
-        assert!(driver.register_timeout_internal(3800, Waker::noop().clone()).is_err());
+        assert!(driver.register_timeout_internal(3800, noop_waker()).is_err());
     }
 
     #[test]

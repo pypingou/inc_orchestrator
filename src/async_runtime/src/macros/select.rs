@@ -362,6 +362,20 @@ macro_rules! underscore_count {
 mod tests {
     use core::future::Future;
     use core::{future, task};
+    use core::task::{RawWaker, RawWakerVTable, Waker};
+
+    // Helper function to create a no-op waker for older Rust versions
+    fn noop_waker() -> Waker {
+        const VTABLE: RawWakerVTable = RawWakerVTable::new(
+            |_| RawWaker::new(core::ptr::null(), &VTABLE),
+            |_| {},
+            |_| {},
+            |_| {},
+        );
+        let raw_waker = RawWaker::new(core::ptr::null(), &VTABLE);
+        // SAFETY: The waker is created with a valid vtable
+        unsafe { Waker::from_raw(raw_waker) }
+    }
 
     #[test]
     fn one_case() {
@@ -378,7 +392,8 @@ mod tests {
             result
         }
 
-        let mut context = task::Context::from_waker(task::Waker::noop());
+        let waker = noop_waker();
+        let mut context = task::Context::from_waker(&waker);
         let mut future = Box::pin(test());
         let result = future.as_mut().poll(&mut context);
         assert_eq!(result, task::Poll::Ready(111));
@@ -407,7 +422,8 @@ mod tests {
             result
         }
 
-        let mut context = task::Context::from_waker(task::Waker::noop());
+        let waker = noop_waker();
+        let mut context = task::Context::from_waker(&waker);
         let mut future = Box::pin(test());
         let result = future.as_mut().poll(&mut context);
         assert_eq!(result, task::Poll::Ready(111));
@@ -436,7 +452,8 @@ mod tests {
             result
         }
 
-        let mut context = task::Context::from_waker(task::Waker::noop());
+        let waker = noop_waker();
+        let mut context = task::Context::from_waker(&waker);
         let mut future = Box::pin(test());
         let result = future.as_mut().poll(&mut context);
         assert_eq!(result, task::Poll::Ready(222));
@@ -465,7 +482,8 @@ mod tests {
             result
         }
 
-        let mut context = task::Context::from_waker(task::Waker::noop());
+        let waker = noop_waker();
+        let mut context = task::Context::from_waker(&waker);
         let mut future = Box::pin(test());
         let result = future.as_mut().poll(&mut context);
         assert_eq!(result, task::Poll::Ready(333));
@@ -495,7 +513,8 @@ mod tests {
             result
         }
 
-        let mut context = task::Context::from_waker(task::Waker::noop());
+        let waker = noop_waker();
+        let mut context = task::Context::from_waker(&waker);
         let mut future = Box::pin(test());
         let result = future.as_mut().poll(&mut context);
         assert_eq!(result, task::Poll::Ready(222));
@@ -528,7 +547,8 @@ mod tests {
             result
         }
 
-        let mut context = task::Context::from_waker(task::Waker::noop());
+        let waker = noop_waker();
+        let mut context = task::Context::from_waker(&waker);
         let mut future = Box::pin(test());
         let result = future.as_mut().poll(&mut context);
         assert_eq!(result, task::Poll::Ready(222));
@@ -561,7 +581,8 @@ mod tests {
             result
         }
 
-        let mut context = task::Context::from_waker(task::Waker::noop());
+        let waker = noop_waker();
+        let mut context = task::Context::from_waker(&waker);
         let mut future = Box::pin(test());
         let result = future.as_mut().poll(&mut context);
         assert_eq!(result, task::Poll::Ready(333));
@@ -590,7 +611,8 @@ mod tests {
             result
         }
 
-        let mut context = task::Context::from_waker(task::Waker::noop());
+        let waker = noop_waker();
+        let mut context = task::Context::from_waker(&waker);
         let mut future = Box::pin(test());
 
         for _ in 0..10 {
@@ -619,7 +641,8 @@ mod tests {
             }
         }
 
-        let mut context = task::Context::from_waker(task::Waker::noop());
+        let waker = noop_waker();
+        let mut context = task::Context::from_waker(&waker);
         let mut future = Box::pin(test());
         let result = future.as_mut().poll(&mut context);
         assert_eq!(result, task::Poll::Ready(111));
@@ -649,7 +672,8 @@ mod tests {
             }
         }
 
-        let mut context = task::Context::from_waker(task::Waker::noop());
+        let waker = noop_waker();
+        let mut context = task::Context::from_waker(&waker);
         let mut future = Box::pin(test());
         let result = future.as_mut().poll(&mut context);
         assert_eq!(result, task::Poll::Ready(111));
@@ -677,7 +701,8 @@ mod tests {
             }
         }
 
-        let mut context = task::Context::from_waker(task::Waker::noop());
+        let waker = noop_waker();
+        let mut context = task::Context::from_waker(&waker);
         let mut future = Box::pin(test());
         let result = future.as_mut().poll(&mut context);
         assert_eq!(result, task::Poll::Ready(111));
