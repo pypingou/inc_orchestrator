@@ -92,7 +92,7 @@ fn shutdown_design(name: &str, shutdown_tag: Tag) -> Result<Design, CommonErrors
 fn infinite_design() -> Result<Design, CommonErrors> {
     let mut design = Design::new("InfiniteDesign".into(), DesignConfig::default());
 
-    let pending_tag = design.register_invoke_async("PendingIndefinitely".into(), async || ::core::future::pending().await)?;
+    let pending_tag = design.register_invoke_async("PendingIndefinitely".into(), || async { ::core::future::pending().await })?;
 
     // Create a program with actions
     design.add_program(file!(), move |_design_instance, builder| {

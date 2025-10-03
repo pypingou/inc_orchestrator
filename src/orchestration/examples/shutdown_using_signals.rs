@@ -27,7 +27,7 @@ use signal_handler::SignalHandler;
 
 fn example_component_design() -> Result<Design, CommonErrors> {
     let mut design = Design::new("ExampleDesign".into(), DesignConfig::default());
-    let t1 = design.register_invoke_async("PendingIndefinitely".into(), async || future::pending().await)?;
+    let t1 = design.register_invoke_async("PendingIndefinitely".into(), || async { future::pending().await })?;
 
     design.add_program("ExampleDesignProgram", move |design, builder| {
         builder

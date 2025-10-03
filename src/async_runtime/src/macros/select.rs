@@ -658,7 +658,7 @@ mod tests {
     #[test]
     fn select_called_with_async_closure() {
         async fn test() -> i32 {
-            let first = async || 111;
+            let first = || async { 111 };
 
             let fut1 = first();
             let fut2 = future::pending::<i32>();
