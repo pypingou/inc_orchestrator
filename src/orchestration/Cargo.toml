@@ -49,3 +49,7 @@ path = "examples/inter_process_event/receiver.rs"
 [[example]]
 name = "process_launcher"
 path = "examples/process_launcher/main.rs"
+
+[[example]]
+name = "holden_integration"
+path = "examples/holden_integration/main.rs"
