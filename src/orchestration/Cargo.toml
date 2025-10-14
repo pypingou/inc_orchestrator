@@ -45,3 +45,7 @@ path = "examples/inter_process_event/sender.rs"
 [[example]]
 name = "inter_process_event_receiver"
 path = "examples/inter_process_event/receiver.rs"
+
+[[example]]
+name = "process_launcher"
+path = "examples/process_launcher/main.rs"
